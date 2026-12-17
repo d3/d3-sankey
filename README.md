@@ -170,6 +170,12 @@ If *width* is specified, sets the node width to the specified number and returns
 
 If *padding* is specified, sets the vertical separation between nodes at each column to the specified number and returns this Sankey generator. If *padding* is not specified, returns the current node padding, which defaults to 8.
 
+<a name="sankey_flowScale" href="#sankey_flowScale">#</a> <i>sankey</i>.<b>flowScale</b>([<i>scale</i>]) [<>](https://github.com/d3/d3-sankey/blob/master/src/sankey.js "Source")
+
+If *scale* is specified, sets the ratio of link width to link value to the specified finite positive number and returns this Sankey generator. Node heights are computed using the same scale. If *scale* is null, the scale is computed automatically to fit the layout extent. If *scale* is not specified, returns the current scale, which defaults to null.
+
+A fixed scale allows absolute flow quantities to be compared across independently computed Sankey diagrams. If the graph cannot fit within the [layout extent](#sankey_extent) at the specified scale, an error is thrown.
+
 <a name="sankey_extent" href="#sankey_extent">#</a> <i>sankey</i>.<b>extent</b>([<i>extent</i>]) [<>](https://github.com/d3/d3-sankey/blob/master/src/sankey.js "Source")
 
 If *extent* is specified, sets the extent of the Sankey layout to the specified bounds and returns the layout. The *extent* bounds are specified as an array \[\[<i>x0</i>, <i>y0</i>\], \[<i>x1</i>, <i>y1</i>\]\], where *x0* is the left side of the extent, *y0* is the top, *x1* is the right and *y1* is the bottom. If *extent* is not specified, returns the current extent which defaults to [[0, 0], [1, 1]].
