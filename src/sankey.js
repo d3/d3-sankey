@@ -62,6 +62,7 @@ export default function Sankey() {
   let nodes = defaultNodes;
   let links = defaultLinks;
   let iterations = 6;
+  let flowScale = null;
 
   function sankey() {
     const graph = {nodes: nodes.apply(null, arguments), links: links.apply(null, arguments)};
@@ -117,6 +118,17 @@ export default function Sankey() {
 
   sankey.extent = function(_) {
     return arguments.length ? (x0 = +_[0][0], x1 = +_[1][0], y0 = +_[0][1], y1 = +_[1][1], sankey) : [[x0, y0], [x1, y1]];
+  };
+
+  sankey.flowScale = function(_) {
+    if (!arguments.length) return flowScale;
+    if (_ == null) flowScale = null;
+    else {
+      const scale = +_;
+      if (!Number.isFinite(scale) || scale <= 0) throw new Error("invalid flow scale");
+      flowScale = scale;
+    }
+    return sankey;
   };
 
   sankey.iterations = function(_) {
@@ -209,7 +221,17 @@ export default function Sankey() {
   }
 
   function initializeNodeBreadths(columns) {
-    const ky = min(columns, c => (y1 - y0 - (c.length - 1) * py) / sum(c, value));
+    const autoScale = min(columns, c => (y1 - y0 - (c.length - 1) * py) / sum(c, value));
+    const ky = flowScale == null ? autoScale : flowScale;
+    if (flowScale != null) {
+      for (const c of columns) {
+        const required = sum(c, value) * ky + (c.length - 1) * py;
+        const available = y1 - y0;
+        if (!Number.isFinite(required) || required - available > 1e-9 * Math.max(1, available)) {
+          throw new Error("flow scale exceeds extent");
+        }
+      }
+    }
     for (const nodes of columns) {
       let y = y0;
       for (const node of nodes) {
