@@ -31,3 +31,24 @@ function linkPosition(link) {
 function round(x) {
   return Math.round(x * 10) / 10;
 }
+
+tape("a single unlinked node is centered within the extent", function(test) {
+  var sankey = d3.sankey().nodeWidth(10).extent([[10, 20], [110, 80]]);
+  var node = sankey({nodes: [{}], links: []}).nodes[0];
+  test.deepEqual([node.x0, node.x1, node.y0, node.y1], [55, 65, 50, 50]);
+  test.end();
+});
+
+tape("unlinked nodes retain their fixed value proportions", function(test) {
+  var sankey = d3.sankey().nodeWidth(10).nodePadding(0).size([100, 80]);
+  var nodes = sankey({nodes: [{fixedValue: 1}, {fixedValue: 3}], links: []}).nodes;
+  test.deepEqual(nodes.map(function(node) { return [node.x0, node.y0, node.y1]; }), [[45, 0, 20], [45, 20, 80]]);
+  test.end();
+});
+
+tape("a graph with only zero flows produces finite coordinates", function(test) {
+  var graph = d3.sankey().size([100, 80])({nodes: [{}, {}], links: [{source: 0, target: 1, value: 0}]});
+  var link = graph.links[0];
+  test.deepEqual([link.width, link.y0, link.y1], [0, 40, 40]);
+  test.end();
+});
