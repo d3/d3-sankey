@@ -192,12 +192,12 @@ export default function Sankey() {
 
   function computeNodeLayers({nodes}) {
     const x = max(nodes, d => d.depth) + 1;
-    const kx = (x1 - x0 - dx) / (x - 1);
+    const kx = x > 1 ? (x1 - x0 - dx) / (x - 1) : 0;
     const columns = new Array(x);
     for (const node of nodes) {
       const i = Math.max(0, Math.min(x - 1, Math.floor(align.call(null, node, x))));
       node.layer = i;
-      node.x0 = x0 + i * kx;
+      node.x0 = x === 1 ? (x0 + x1 - dx) / 2 : x0 + i * kx;
       node.x1 = node.x0 + dx;
       if (columns[i]) columns[i].push(node);
       else columns[i] = [node];
@@ -209,7 +209,10 @@ export default function Sankey() {
   }
 
   function initializeNodeBreadths(columns) {
-    const ky = min(columns, c => (y1 - y0 - (c.length - 1) * py) / sum(c, value));
+    const ky = min(columns, c => {
+      const total = sum(c, value);
+      return total ? (y1 - y0 - (c.length - 1) * py) / total : undefined;
+    }) || 0;
     for (const nodes of columns) {
       let y = y0;
       for (const node of nodes) {
